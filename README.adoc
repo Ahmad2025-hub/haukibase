@@ -1,1 +1,71 @@
 = HauKIbase
+
+== Setup
+
+[source,bash]
+----
+git clone git@gitlab.dit.htwk-leipzig.de:projekt2025-h-hauk-betreuungsintelligenz/haukibase.git
+cd haukibase
+
+cp .env.example .env
+
+docker compose up -d
+
+docker compose ps
+----
+
+== URLs
+
+- API (REST/GraphQL): http://localhost:8000
+- Studio (Dashboard):  http://localhost:8080
+- Database:            localhost:5432
+
+== Migrations
+
+Create a new migration:
+
+[source,bash]
+----
+supabase migration new <name>
+----
+
+Apply migrations:
+
+- All SQL migration files in the `supabase/migrations/` directory will be applied automatically on (re)start.
+
+== Resetting the Database
+
+WARNING: This will **delete all data**!
+
+[source,bash]
+----
+docker compose down
+rm -rf volumes/db/data/*
+docker compose up -d
+----
+
+== Production
+
+[source,bash]
+----
+cp .env.example .env
+
+docker compose up -d
+----
+
+== Troubleshooting
+
+[source,bash]
+----
+docker compose logs
+
+docker compose down
+docker volume prune -f
+docker compose up -d
+----
+
+== Notes
+
+- All database and storage data is stored locally in the `volumes/` directory (do **not** commit this to Git!).
+- `.env.example` contains all required environment variables for setup—copy it to `.env` and fill in your secrets/keys.
+- The Supabase Studio dashboard is available at http://localhost:8080.
