@@ -1,25 +1,25 @@
 .env
+.env.*
+!.env.example
 
 volumes/
 postgres_data/
-
-
-*.log
-
 .supabase/
-.temp
+.branches
 ssl/
+.temp
+tmp/
 
 *.key
 *.pem
 *.backup
 *.dump
 
-tmp/
-node_modules/
+*.log
 
-.DS_Store
-Thumbs.db
+node_modules/
 
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
