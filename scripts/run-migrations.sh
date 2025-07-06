@@ -3,14 +3,24 @@ set -e
 
 echo "=== Running custom migrations ==="
 
-if [ -d "/docker-entrypoint-initdb.d/user-migrations" ]; then
-    for file in /docker-entrypoint-initdb.d/user-migrations/*.sql; do
+POSTGRES_USER=${POSTGRES_USER:-postgres}
+POSTGRES_DB=${POSTGRES_DB:-postgres}
+
+if [ -d "/opt/migrations" ]; then
+    echo "Found migrations directory at /opt/migrations"
+
+    for file in /opt/migrations/*.sql; do
         if [ -f "$file" ]; then
             echo "Executing migration: $(basename "$file")"
-            psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" < "$file"
+            if psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" < "$file"; then
+                echo "✓ Successfully executed: $(basename "$file")"
+            else
+                echo "✗ Failed to execute: $(basename "$file")"
+                exit 1
+            fi
         fi
     done
-    echo "=== All migrations completed ==="
+    echo "=== All migrations completed successfully ==="
 else
-    echo "No migrations folder found, skipping..."
+    echo "No migrations directory found at /opt/migrations, skipping..."
 fi
