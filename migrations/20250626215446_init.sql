@@ -1,14 +1,4 @@
 -- HaukiBase Schema --
-CREATE TABLE IF NOT EXISTS "User" (
-    cuid2 VARCHAR PRIMARY KEY,
-    user_name VARCHAR NOT NULL,
-    created_at TIMESTAMPTZ DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS "Rating" (
-    cuid2 VARCHAR PRIMARY KEY,
-    score INTEGER NOT NULL,
--- HaukiBase Schema --
 CREATE TABLE IF NOT EXISTS evaluation_user (
     cuid2 VARCHAR PRIMARY KEY,
     user_name VARCHAR NOT NULL,
