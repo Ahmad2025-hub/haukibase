@@ -1,58 +1,58 @@
 -- HaukiBase Schema --
 CREATE TABLE IF NOT EXISTS evaluation_user (
-    cuid2 VARCHAR PRIMARY KEY,
-    user_name VARCHAR NOT NULL,
+    cuid2 TEXT PRIMARY KEY,
+    user_name TEXT NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS rating (
-    cuid2 VARCHAR PRIMARY KEY,
+    cuid2 TEXT PRIMARY KEY,
     score INTEGER NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS answer (
-    cuid2 VARCHAR PRIMARY KEY,
+    cuid2 TEXT PRIMARY KEY,
     content TEXT NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS question (
-    cuid2 VARCHAR PRIMARY KEY,
+    cuid2 TEXT PRIMARY KEY,
     content TEXT NOT NULL,
     gold_standard TEXT NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS lab_run (
-    cuid2 VARCHAR PRIMARY KEY,
-    model VARCHAR NOT NULL,
+    cuid2 TEXT PRIMARY KEY,
+    model TEXT NOT NULL,
     temperature FLOAT,
     max_tokens INTEGER,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS experiment (
-    cuid2 VARCHAR PRIMARY KEY,
-    commit_id VARCHAR,
-    filename VARCHAR NOT NULL,
+    cuid2 TEXT PRIMARY KEY,
+    commit_id TEXT,
+    filename TEXT NOT NULL,
     data_version TIMESTAMPTZ DEFAULT NOW()
 );
 
 ALTER TABLE rating 
-ADD COLUMN user_cuid2 VARCHAR REFERENCES evaluation_user(cuid2);
+ADD COLUMN user_cuid2 TEXT REFERENCES evaluation_user(cuid2);
 
 ALTER TABLE rating 
-ADD COLUMN answer_cuid2 VARCHAR REFERENCES answer(cuid2);
+ADD COLUMN answer_cuid2 TEXT REFERENCES answer(cuid2);
 
 ALTER TABLE answer 
-ADD COLUMN lab_run_cuid2 VARCHAR REFERENCES lab_run(cuid2);
+ADD COLUMN lab_run_cuid2 TEXT REFERENCES lab_run(cuid2);
 
 ALTER TABLE answer 
-ADD COLUMN question_cuid2 VARCHAR REFERENCES question(cuid2);
+ADD COLUMN question_cuid2 TEXT REFERENCES question(cuid2);
 
 ALTER TABLE lab_run
-ADD COLUMN experiment_cuid2 VARCHAR REFERENCES experiment(cuid2);
+ADD COLUMN experiment_cuid2 TEXT REFERENCES experiment(cuid2);
 
 -- RLS aktivieren
 ALTER TABLE evaluation_user ENABLE ROW LEVEL SECURITY;
