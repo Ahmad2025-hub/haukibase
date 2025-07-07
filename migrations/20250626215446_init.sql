@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS question (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS run (
+CREATE TABLE IF NOT EXISTS lab_run (
     cuid2 VARCHAR PRIMARY KEY,
     model VARCHAR NOT NULL,
     temperature FLOAT,
@@ -46,12 +46,12 @@ ALTER TABLE rating
 ADD COLUMN answer_cuid2 VARCHAR REFERENCES answer(cuid2);
 
 ALTER TABLE answer 
-ADD COLUMN run_cuid2 VARCHAR REFERENCES run(cuid2);
+ADD COLUMN lab_run_cuid2 VARCHAR REFERENCES lab_run(cuid2);
 
 ALTER TABLE answer 
 ADD COLUMN question_cuid2 VARCHAR REFERENCES question(cuid2);
 
-ALTER TABLE run
+ALTER TABLE lab_run
 ADD COLUMN experiment_cuid2 VARCHAR REFERENCES experiment(cuid2);
 
 -- RLS aktivieren
@@ -59,7 +59,7 @@ ALTER TABLE evaluation_user ENABLE ROW LEVEL SECURITY;
 ALTER TABLE question ENABLE ROW LEVEL SECURITY;
 ALTER TABLE answer ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rating ENABLE ROW LEVEL SECURITY;
-ALTER TABLE run ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lab_run ENABLE ROW LEVEL SECURITY;
 ALTER TABLE experiment ENABLE ROW LEVEL SECURITY;
 
 -- Policies (öffentlich lesbar + beschreibbar)
@@ -75,8 +75,8 @@ CREATE POLICY "Allow SELECT on answer" ON answer FOR SELECT TO public USING (tru
 CREATE POLICY "Allow INSERT on rating" ON rating FOR INSERT TO public WITH CHECK (true);
 CREATE POLICY "Allow SELECT on rating" ON rating FOR SELECT TO public USING (true);
 
-CREATE POLICY "Allow INSERT on run" ON run FOR INSERT TO public WITH CHECK (true);
-CREATE POLICY "Allow SELECT on run" ON run FOR SELECT TO public USING (true);
+CREATE POLICY "Allow INSERT on lab_run" ON lab_run FOR INSERT TO public WITH CHECK (true);
+CREATE POLICY "Allow SELECT on lab_run" ON lab_run FOR SELECT TO public USING (true);
 
 CREATE POLICY "Allow INSERT on experiment" ON experiment FOR INSERT TO public WITH CHECK (true);
 CREATE POLICY "Allow SELECT on experiment" ON experiment FOR SELECT TO public USING (true);
@@ -86,7 +86,7 @@ GRANT SELECT, INSERT ON evaluation_user TO public;
 GRANT SELECT, INSERT ON question TO public;
 GRANT SELECT, INSERT ON answer TO public;
 GRANT SELECT, INSERT ON rating TO public;
-GRANT SELECT, INSERT ON run TO public;
+GRANT SELECT, INSERT ON lab_run TO public;
 GRANT SELECT, INSERT ON experiment TO public;
 
 -- Schutz vor Update/Delete
@@ -113,8 +113,8 @@ CREATE TRIGGER prevent_rating_update_delete
     BEFORE UPDATE OR DELETE ON rating
     FOR EACH ROW EXECUTE FUNCTION prevent_update_delete();
 
-CREATE TRIGGER prevent_run_update_delete
-    BEFORE UPDATE OR DELETE ON run
+CREATE TRIGGER prevent_lab_run_update_delete
+    BEFORE UPDATE OR DELETE ON lab_run
     FOR EACH ROW EXECUTE FUNCTION prevent_update_delete();
 
 CREATE TRIGGER prevent_experiment_update_delete

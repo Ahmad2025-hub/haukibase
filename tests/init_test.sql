@@ -29,13 +29,13 @@ SELECT has_column('public', 'question', 'content', 'question should have content
 SELECT has_column('public', 'question', 'gold_standard', 'question should have gold_standard column');
 SELECT has_column('public', 'question', 'created_at', 'question should have created_at column');
 
-SELECT has_table('public', 'run', 'run table should exist');
+SELECT has_table('public', 'lab_run', 'lab_run table should exist');
 
-SELECT has_column('public', 'run', 'cuid2', 'run should have cuid2 column');
-SELECT has_column('public', 'run', 'model', 'run should have model column');
-SELECT has_column('public', 'run', 'temperature', 'run should have temperature column');
-SELECT has_column('public', 'run', 'max_tokens', 'run should have max_tokens column');
-SELECT has_column('public', 'run', 'created_at', 'run should have created_at column');
+SELECT has_column('public', 'lab_run', 'cuid2', 'lab_run should have cuid2 column');
+SELECT has_column('public', 'lab_run', 'model', 'lab_run should have model column');
+SELECT has_column('public', 'lab_run', 'temperature', 'lab_run should have temperature column');
+SELECT has_column('public', 'lab_run', 'max_tokens', 'lab_run should have max_tokens column');
+SELECT has_column('public', 'lab_run', 'created_at', 'lab_run should have created_at column');
 
 SELECT has_table('public', 'experiment', 'experiment table should exist');
 
@@ -46,15 +46,15 @@ SELECT has_column('public', 'experiment', 'data_version', 'experiment should hav
 
 SELECT has_column('public', 'rating', 'user_cuid2', 'rating should have user_cuid2 column');
 SELECT has_column('public', 'rating', 'answer_cuid2', 'rating should have answer_cuid2 column');
-SELECT has_column('public', 'answer', 'run_cuid2', 'answer should have run_cuid2 column');
+SELECT has_column('public', 'answer', 'lab_run_cuid2', 'answer should have lab_run_cuid2 column');
 SELECT has_column('public', 'answer', 'question_cuid2', 'answer should have question_cuid2 column');
-SELECT has_column('public', 'experiment', 'run_cuid2', 'experiment should have run_cuid2 column');
+SELECT has_column('public', 'experiment', 'lab_run_cuid2', 'experiment should have lab_run_cuid2 column');
 
 SELECT col_is_pk('public', 'evaluation_user', 'cuid2', 'cuid2 should be primary key');
 SELECT col_is_pk('public', 'rating', 'cuid2', 'cuid2 should be primary key');
 SELECT col_is_pk('public', 'answer', 'cuid2', 'cuid2 should be primary key');
 SELECT col_is_pk('public', 'experiment', 'cuid2', 'cuid2 should be primary key');
-SELECT col_is_pk('public', 'run', 'cuid2', 'cuid2 should be primary key');
+SELECT col_is_pk('public', 'lab_run', 'cuid2', 'cuid2 should be primary key');
 
 SELECT * FROM finish();
 
