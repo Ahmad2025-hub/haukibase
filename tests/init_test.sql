@@ -48,7 +48,7 @@ SELECT has_column('public', 'rating', 'user_cuid2', 'rating should have user_cui
 SELECT has_column('public', 'rating', 'answer_cuid2', 'rating should have answer_cuid2 column');
 SELECT has_column('public', 'answer', 'lab_run_cuid2', 'answer should have lab_run_cuid2 column');
 SELECT has_column('public', 'answer', 'question_cuid2', 'answer should have question_cuid2 column');
-SELECT has_column('public', 'experiment', 'lab_run_cuid2', 'experiment should have lab_run_cuid2 column');
+SELECT has_column('public', 'lab_run', 'experiment_cuid2', 'lab_run should have experiment_cuid2 column');
 
 SELECT col_is_pk('public', 'evaluation_user', 'cuid2', 'cuid2 should be primary key');
 SELECT col_is_pk('public', 'rating', 'cuid2', 'cuid2 should be primary key');
