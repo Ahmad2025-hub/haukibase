@@ -22,16 +22,12 @@ pre-commit_end-of-file-fixer:
 
 supabase_test:
   stage: test
-  image: docker:24.0.5
+  image: docker/compose:2.21.0
   services:
     - docker:24.0.5-dind
   
   before_script:
-
-    - apk add --no-cache curl bash make timeout coreutils
-    - curl -L "https://github.com/docker/compose/releases/download/v2.21.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
-    - chmod +x /usr/local/bin/docker-compose
-
+    - apk add --no-cache make
     - cp .env.example .env
   
   script:
@@ -39,12 +35,16 @@ supabase_test:
     - make up
 
     - echo "Waiting for services to be ready"
-    - timeout 180 bash -c 'until docker-compose exec -T db pg_isready -U postgres; do sleep 10; done'
-
+    - for i in $(seq 1 60); do docker-compose exec -T db pg_isready -U postgres && break || sleep 5; done
     - echo "Running all tests..."
     - make test-all
   
   after_script:
+    - echo "=== Container Status ==="
+    - docker-compose ps || true
+    - echo "=== Recent logs ==="
+    - docker-compose logs --tail=20 db || true
+ 
     - make clean || true
   
   only:
