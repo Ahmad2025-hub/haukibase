@@ -27,7 +27,7 @@ docker compose ps
 - **Studio (Dashboard)**: http://localhost:8000 (via Kong Gateway)
 - **API (REST)**: http://localhost:8000
 - **Analytics**: http://localhost:4000
-- **Database**: localhost:5432
+- **Database**: http://localhost:5432
 
 == Available Commands
 
