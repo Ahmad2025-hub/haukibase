@@ -1,5 +1,6 @@
 stages:
   - lint
+  - test
 
 .base_pre-commit:
   stage: lint
@@ -18,3 +19,35 @@ pre-commit_end-of-file-fixer:
   extends: .base_pre-commit
   script:
     - pre-commit run end-of-file-fixer --all-files
+
+supabase_test:
+  stage: test
+  image: docker:24.0.5
+  services:
+    - docker:24.0.5-dind
+  
+  before_script:
+
+    - apk add --no-cache curl bash make timeout coreutils
+    - curl -L "https://github.com/docker/compose/releases/download/v2.21.0/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+    - chmod +x /usr/local/bin/docker-compose
+
+    - cp .env.example .env
+  
+  script:
+    - echo "Starting Supabase"
+    - make up
+
+    - echo "Waiting for services to be ready"
+    - timeout 180 bash -c 'until docker-compose exec -T db pg_isready -U postgres; do sleep 10; done'
+
+    - echo "Running all tests..."
+    - make test-all
+  
+  after_script:
+    - make clean || true
+  
+  only:
+    - main
+    - merge_requests
+    - 1-er-diagramm-in-datenbank-implementieren
