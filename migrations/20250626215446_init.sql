@@ -39,16 +39,16 @@ CREATE TABLE IF NOT EXISTS experiment (
     data_version TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE rating 
+ALTER TABLE rating
 ADD COLUMN user_cuid2 TEXT REFERENCES evaluation_user(cuid2);
 
-ALTER TABLE rating 
+ALTER TABLE rating
 ADD COLUMN answer_cuid2 TEXT REFERENCES answer(cuid2);
 
-ALTER TABLE answer 
+ALTER TABLE answer
 ADD COLUMN lab_run_cuid2 TEXT REFERENCES lab_run(cuid2);
 
-ALTER TABLE answer 
+ALTER TABLE answer
 ADD COLUMN question_cuid2 TEXT REFERENCES question(cuid2);
 
 ALTER TABLE lab_run
