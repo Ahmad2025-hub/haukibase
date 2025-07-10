@@ -20,21 +20,21 @@ CREATE TABLE IF NOT EXISTS answer (
 CREATE TABLE IF NOT EXISTS question (
     cuid2 TEXT PRIMARY KEY,
     content TEXT NOT NULL,
-    gold_standard TEXT NOT NULL,
+    gold_standard TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS lab_run (
     cuid2 TEXT PRIMARY KEY,
     model TEXT NOT NULL,
-    temperature FLOAT,
-    max_tokens INTEGER,
+    temperature FLOAT NOT NULL,
+    max_tokens INTEGER NOT NULL,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS experiment (
     cuid2 TEXT PRIMARY KEY,
-    commit_id TEXT,
+    commit_id TEXT NOT NULL,
     filename TEXT NOT NULL,
     data_version TIMESTAMPTZ DEFAULT NOW()
 );
