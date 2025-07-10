@@ -44,4 +44,4 @@ reset:
 
 clean:
 	docker compose down
-	docker system prune -f
+	docker system prune -a --volumes -f
