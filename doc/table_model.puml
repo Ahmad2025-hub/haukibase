@@ -1,0 +1,68 @@
+@startuml table_model
+title HauKIbase – Tabellenmodell im relationalen Stil
+
+entity user{
+  *cuid2 : STRING
+  --
+  created_at : DATETIME
+  user_name : STRING
+}
+
+entity rating {
+  *cuid2 : STRING
+  --
+  created_at : DATETIME
+  score : INTEGER
+  user_cuid2 : STRING
+  answer_cuid2 : STRING
+}
+
+entity answer {
+  *cuid2 : STRING
+  --
+  created_at : DATETIME
+  content : TEXT
+  lab_run_cuid2 : STRING
+  question_cuid2 : STRING
+}
+
+entity question {
+  *cuid2 : STRING
+  --
+  created_at : DATETIME
+  content : TEXT
+  gold_standard : TEXT  ' nullable
+}
+
+
+entity lab_run {
+  *cuid2 : STRING
+  --
+  created_at : DATETIME
+  model : STRING
+  temperature : FLOAT
+  max_tokens : INT
+  experiment_id : STRING
+}
+
+entity experiment {
+  *cuid2 : STRING
+  --
+  data_version : DATETIME
+  commit_id : STRING
+  filename : STRING
+}
+
+' ---------------------------
+' Beziehungen (FKs direkt)
+' ---------------------------
+
+rating::user_cuid2 --> user::cuid2
+rating::answer_cuid2 --> answer::cuid2
+
+answer::lab_run_cuid2 --> lab_run::cuid2
+answer::question_cuid2 --> question::cuid2
+
+lab_run::experiment_cuid2 --> experiment::cuid2
+
+@enduml
