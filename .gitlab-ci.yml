@@ -25,7 +25,7 @@ supabase_test:
   image: alpine:latest
   services:
     - docker:24.0.5-dind 
-  
+
   before_script:
     - apk add --no-cache docker-cli docker-cli-compose make bash curl
     - docker system prune -a --volumes -f
@@ -38,7 +38,7 @@ supabase_test:
     - for i in $(seq 1 60); do docker-compose exec -T db pg_isready -U postgres && break || sleep 5; done
     - echo "Running all tests..."
     - make test-all
-  
+
   after_script:
     - echo "=== Container Status ==="
     - docker-compose ps || true
@@ -46,7 +46,7 @@ supabase_test:
     - docker-compose logs --tail=20 db || true
  
     - make clean || true
-  
+
   only:
     - main
     - merge_requests
