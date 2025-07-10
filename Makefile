@@ -7,7 +7,7 @@ init:
 	./scripts/init-volumes.sh
 
 up: init
-	docker compose --env-file $(ENV_FILE) up -d
+	docker compose --env-file $(ENV_FILE) up
 
 down:
 	docker compose down
