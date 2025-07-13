@@ -66,6 +66,7 @@ deploy_job:
   stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "7-deploymentpipeline-fur-supabase"
   before_script:
     - echo "Deploying HauKIbase to server..."
     - mkdir -p ~/.ssh
@@ -101,6 +102,7 @@ rollback_job:
   stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "7-deploymentpipeline-fur-supabase"
       when: manual
   before_script:
     - echo "Initiating rollback..."
