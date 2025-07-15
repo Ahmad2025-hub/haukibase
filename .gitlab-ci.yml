@@ -22,9 +22,7 @@ pre-commit_end-of-file-fixer:
 
 supabase_test:
   stage: test
-  tags:
-    - shell 
-    
+
   before_script:
     - cp .env.example .env
     
