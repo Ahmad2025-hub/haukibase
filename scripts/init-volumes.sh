@@ -85,16 +85,7 @@ echo "Ensuring _supabase database creation..."
 
 cat <<EOF > volumes/db/01-create-supabase-db.sql
 -- Ensure _supabase database exists
-DO \$\$
-BEGIN
-    IF NOT EXISTS (SELECT FROM pg_database WHERE datname = '_supabase') THEN
-        CREATE DATABASE "_supabase" WITH OWNER postgres;
-        RAISE NOTICE 'Database _supabase created successfully';
-    ELSE
-        RAISE NOTICE 'Database _supabase already exists';
-    END IF;
-END
-\$\$;
+CREATE DATABASE "_supabase" WITH OWNER postgres;
 EOF
 
 echo "  ✓ 01-create-supabase-db.sql created"
