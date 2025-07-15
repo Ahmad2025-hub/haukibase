@@ -22,13 +22,10 @@ pre-commit_end-of-file-fixer:
 
 supabase_test:
   stage: test
-  image: docker:latest
-  variables:
-    DOCKER_HOST: unix:///var/run/docker.sock
+  tags:
+    - shell 
     
   before_script:
-    - apk add --no-cache docker-cli docker-cli-compose make bash curl
-    - docker info
     - cp .env.example .env
     
   script:
