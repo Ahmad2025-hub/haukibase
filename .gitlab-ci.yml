@@ -28,7 +28,10 @@ supabase_test:
 
   before_script:
     - apk add --no-cache make bash curl
+    - rm -rf volumes/ || true
     - cp .env.example .env
+    - docker-compose down -v --remove-orphans || true
+    - docker system prune -a --volumes -f || true
 
   script:
     - echo "Starting Supabase"
