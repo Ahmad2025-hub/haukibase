@@ -24,6 +24,7 @@ supabase_test:
   stage: test
 
   before_script:
+    - apk add --no-cache make bash curl
     - cp .env.example .env
     
   script:
@@ -32,7 +33,7 @@ supabase_test:
 
     - echo "Waiting for services to be ready"
     - for i in $(seq 1 60); do docker-compose exec -T db pg_isready -U postgres && break || sleep 5; done
-    
+
     - echo "Running all tests..."
     - make test-all
 
