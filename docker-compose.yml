@@ -353,8 +353,9 @@ services:
             retries: 10
         depends_on:
             db:
-                # Disable this if you are using an external Postgres database
                 condition: service_healthy
+
+        entrypoint: ["sh", "-c", "sleep 30 && sh run.sh"]
         environment:
             LOGFLARE_NODE_HOST: 127.0.0.1
             DB_USERNAME: supabase_admin

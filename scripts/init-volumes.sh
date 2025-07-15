@@ -43,12 +43,12 @@ download_file "api" "kong.yml"
 
 echo "Downloading vector.yml..."
 if [ ! -f "volumes/logs/vector.yml" ]; then
-    curl -fsSL -o "volumes/logs/vector.yml" "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes/logs/vector.yml" && echo "  ✓ vector.yml" || echo "  ❌ Failed: vector.yml"
+    curl -fsSL -o "volumes/logs/vector.yml" "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes/logs/vector.yml" && echo "  ✓ vector.yml" || echo "Failed: vector.yml"
 fi
 
 echo "Downloading pooler.exs..."
 if [ ! -f "volumes/pooler/pooler.exs" ]; then
-    curl -fsSL -o "volumes/pooler/pooler.exs" "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes/pooler/pooler.exs" && echo "  ✓ pooler.exs" || echo "  ❌ Failed: pooler.exs"
+    curl -fsSL -o "volumes/pooler/pooler.exs" "https://raw.githubusercontent.com/supabase/supabase/master/docker/volumes/pooler/pooler.exs" && echo "  ✓ pooler.exs" || echo "Failed: pooler.exs"
 fi
 
 # Create storage and functions structure
@@ -81,4 +81,22 @@ EOF
 
 echo "  ✓ 00-pgtap.sql created"
 
-echo "✅ Supabase volumes initialized successfully!"
+echo "Ensuring _supabase database creation..."
+
+cat <<EOF > volumes/db/01-create-supabase-db.sql
+-- Ensure _supabase database exists
+DO \$\$
+BEGIN
+    IF NOT EXISTS (SELECT FROM pg_database WHERE datname = '_supabase') THEN
+        CREATE DATABASE "_supabase" WITH OWNER postgres;
+        RAISE NOTICE 'Database _supabase created successfully';
+    ELSE
+        RAISE NOTICE 'Database _supabase already exists';
+    END IF;
+END
+\$\$;
+EOF
+
+echo "  ✓ 01-create-supabase-db.sql created"
+
+echo "Supabase volumes initialized successfully!"
