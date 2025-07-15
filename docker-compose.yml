@@ -396,8 +396,8 @@ services:
             - ./volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:Z
             - db-config:/etc/postgresql-custom
 
+            - ./scripts:/opt/scripts:ro,Z 
             - ./migrations:/opt/migrations:ro
-            - ./scripts/run-migrations.sh:/docker-entrypoint-initdb.d/01-run-migrations.sh:Z
             - ./volumes/db/00-pgtap.sql:/docker-entrypoint-initdb.d/init-scripts/00-pgtap.sql:Z
             - ./tests:/opt/tests:ro,Z
         healthcheck:
