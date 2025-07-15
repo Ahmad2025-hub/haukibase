@@ -22,14 +22,23 @@ pre-commit_end-of-file-fixer:
 
 supabase_test:
   stage: test
-  image: alpine:latest
+  image: docker:24.0.5
   services:
-    - docker:24.0.5-dind
+    - name: docker:24.0.5-dind
+      alias: docker
+      command: ["--tls=false"]
+
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    DOCKER_DRIVER: overlay2
 
   before_script:
     - apk add --no-cache docker-cli docker-cli-compose make bash curl
+    - until docker info; do echo "Waiting for docker to start..."; sleep 1; done
     - docker system prune -a --volumes -f
     - cp .env.example .env
+    
   script:
     - echo "Starting Supabase"
     - make up
@@ -51,3 +60,4 @@ supabase_test:
     - main
     - merge_requests
     - 1-er-diagramm-in-datenbank-implementieren
+    
