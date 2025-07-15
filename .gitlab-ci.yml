@@ -22,21 +22,13 @@ pre-commit_end-of-file-fixer:
 
 supabase_test:
   stage: test
-  image: docker:24.0.5
-  services:
-    - name: docker:24.0.5-dind
-      alias: docker
-      command: ["--tls=false"]
-
+  image: docker:latest
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    DOCKER_DRIVER: overlay2
-
+    DOCKER_HOST: unix:///var/run/docker.sock
+    
   before_script:
     - apk add --no-cache docker-cli docker-cli-compose make bash curl
-    - until docker info; do echo "Waiting for docker to start..."; sleep 1; done
-    - docker system prune -a --volumes -f
+    - docker info
     - cp .env.example .env
     
   script:
@@ -45,6 +37,7 @@ supabase_test:
 
     - echo "Waiting for services to be ready"
     - for i in $(seq 1 60); do docker-compose exec -T db pg_isready -U postgres && break || sleep 5; done
+    
     - echo "Running all tests..."
     - make test-all
 
@@ -60,4 +53,3 @@ supabase_test:
     - main
     - merge_requests
     - 1-er-diagramm-in-datenbank-implementieren
-    
