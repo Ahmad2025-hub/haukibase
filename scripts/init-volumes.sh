@@ -14,12 +14,12 @@ download_file() {
     local filename="$2"
     local url="${SUPABASE_BASE}/${path}/${filename}"
     local output_path="volumes/${path}/${filename}"
-    
+
     if [ -f "$output_path" ]; then
         echo "  ✓ $filename (already exists)"
         return 0
     fi
-    
+
     echo "Downloading $filename..."
     if curl -fsSL -o "$output_path" "$url"; then
         echo "  ✓ $filename downloaded"

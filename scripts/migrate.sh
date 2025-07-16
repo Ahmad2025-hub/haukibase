@@ -44,21 +44,21 @@ check_db_running() {
 
 run_migration() {
     local migration_file="$1"
-    
+
     # Handle both with/without migrations/ prefix
     if [[ "$migration_file" == migrations/* ]]; then
         local migration_path="$migration_file"
     else
         local migration_path="migrations/$migration_file"
     fi
-    
+
     if [ ! -f "$migration_path" ]; then
         echo -e "${RED}Migration not found: $migration_path${NC}"
         exit 1
     fi
-    
+
     echo -e "${YELLOW}Running: $(basename $migration_path)${NC}"
-    
+
     if docker exec -i "$DB_CONTAINER" psql -U postgres -d "$DB_NAME" < "$migration_path"; then
         echo -e "${GREEN}Completed: $(basename $migration_path)${NC}"
     else
@@ -69,16 +69,16 @@ run_migration() {
 
 run_all_migrations() {
     echo -e "${YELLOW}Running all migrations...${NC}"
-    
+
     if ! ls migrations/*.sql 1> /dev/null 2>&1; then
         echo "No migrations found"
         return 0
     fi
-    
+
     for migration in migrations/*.sql; do
         migration_file=$(basename "$migration")
         echo -e "${YELLOW}Running: $migration_file${NC}"
-        
+
         if docker exec -i "$DB_CONTAINER" psql -U postgres -d "$DB_NAME" < "$migration"; then
             echo -e "${GREEN}Completed: $migration_file${NC}"
         else
@@ -86,7 +86,7 @@ run_all_migrations() {
             exit 1
         fi
     done
-    
+
     echo -e "${GREEN}All migrations completed!${NC}"
 }
 
