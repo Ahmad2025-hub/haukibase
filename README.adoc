@@ -2,7 +2,7 @@
 :toc: left
 :toclevels: 3
 
-A self-hosted Supabase instance with custom migration and testing workflows.
+A self-hosted Supabase instance with nginx reverse proxy, custom migration and testing workflows.
 
 == Quick Start
 
@@ -15,8 +15,16 @@ cd haukibase
 cp .env.example .env
 # Edit .env with your settings
 
+# Create Docker network
+docker network create haukinet
+
 # Start all services
 make up
+
+# Start Docker from openWebUi and HauKIvaluation
+
+# Connect nginx to additional network
+docker network connect haukinet hauki-nginx
 
 # Check status
 docker compose ps
@@ -24,10 +32,37 @@ docker compose ps
 
 == URLs
 
+=== Main Services (via nginx)
+- **Open WebUI**: http://localhost/ (AI Chat Interface)
+- **HauKIvaluation**: http://localhost/evaluation (Evaluation Tool)
+- **nginx Health**: http://localhost/nginx-health
+
+=== Direct Access
 - **Studio (Dashboard)**: http://localhost:8000 (via Kong Gateway)
 - **API (REST)**: http://localhost:8000
 - **Analytics**: http://localhost:4000
 - **Database**: http://localhost:5432
+- **Open WebUI Direct**: http://localhost:8080
+- **HauKIvaluation Direct**: http://localhost:3001/evaluation/
+
+== Architecture
+
+=== nginx Reverse Proxy
+
+The system uses nginx as a reverse proxy to route requests:
+
+[source,nginx]
+----
+http://localhost/              → Open WebUI (AI Chat)
+http://localhost/evaluation    → HauKIvaluation (Evaluation Tool)
+http://localhost/nginx-health  → nginx Status Check
+----
+
+=== Docker Networks
+
+- **supabase_default**: Supabase services (database, auth, storage, etc.)
+- **haukinet**: Additional services (Open WebUI, HauKIvaluation)
+- **nginx**: Connected to both networks for routing
 
 == Available Commands
 
@@ -127,16 +162,43 @@ make test FILE=test_table.sql
 make shell
 ----
 
-== Production Deployment
+== nginx Configuration
+
+=== Routing Rules
+
+The nginx configuration (`nginx.conf`) handles:
+
+[source,nginx]
+----
+# Assets (must be first for priority)
+location ~ ^/evaluation/_app/(.*)$ {
+    proxy_pass http://haukivaluation-prod:3001/evaluation/_app/$1;
+}
+
+# Evaluation app
+location /evaluation {
+    proxy_pass http://haukivaluation-prod:3001/evaluation;
+}
+
+# Default route to Open WebUI
+location / {
+    proxy_pass http://open-webui:8080;
+    # WebSocket support for chat features
+}
+----
+
+=== Updating nginx Configuration
 
 [source,bash]
 ----
-# Use production environment
-cp .env.example .env.production
-# Edit .env.production with production values
+# Reload nginx configuration
+docker exec hauki-nginx nginx -s reload
+----
 
-# Deploy
-ENV_FILE=.env.production make up
+[source,bash]
+----
+# Or restart nginx
+docker compose restart nginx
 ----
 
 == Troubleshooting
@@ -151,9 +213,45 @@ docker compose ps
 # View logs
 make logs
 
+# Check nginx logs
+docker logs hauki-nginx
+
 # Restart services
 make down
 make up
+----
+
+=== nginx Issues
+
+[source,bash]
+----
+# Test nginx configuration
+docker exec hauki-nginx nginx -t
+
+# Check nginx is in correct networks
+docker inspect hauki-nginx --format '{{range $net, $conf := .NetworkSettings.Networks}}{{$net}} {{end}}'
+
+# Reconnect to network if needed
+docker network connect haukinet hauki-nginx
+
+# Test routing
+curl -I http://localhost/nginx-health
+curl -I http://localhost/evaluation
+----
+
+=== Network Issues
+
+[source,bash]
+----
+# Check network status
+docker network ls
+
+# Inspect haukinet
+docker network inspect haukinet
+
+# Test container connectivity
+docker exec hauki-nginx nslookup open-webui
+docker exec hauki-nginx nslookup haukivaluation-prod
 ----
 
 === Database Issues

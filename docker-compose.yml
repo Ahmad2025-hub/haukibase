@@ -8,6 +8,18 @@
 name: supabase
 
 services:
+    nginx:
+        container_name: hauki-nginx
+        image: nginx:latest
+        restart: unless-stopped
+        ports:
+            - "80:80"
+        volumes:
+            - ./nginx.conf:/etc/nginx/nginx.conf:ro
+        command: [nginx-debug, "-g", "daemon off;"]
+        networks:
+            - haukinet
+
     studio:
         container_name: supabase-studio
         image: supabase/studio:2025.06.30-sha-6f5982d
@@ -396,7 +408,7 @@ services:
             - ./volumes/db/pooler.sql:/docker-entrypoint-initdb.d/migrations/99-pooler.sql:Z
             - db-config:/etc/postgresql-custom
 
-            - ./scripts:/opt/scripts:ro,Z 
+            - ./scripts:/opt/scripts:ro,Z
             - ./migrations:/opt/migrations:ro
             - ./scripts/run-migrations.sh:/docker-entrypoint-initdb.d/01-run-migrations.sh:Z
             - ./volumes/db/00-pgtap.sql:/docker-entrypoint-initdb.d/init-scripts/00-pgtap.sql:Z

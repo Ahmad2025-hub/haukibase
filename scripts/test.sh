@@ -47,21 +47,21 @@ check_db_running() {
 run_test() {
     local test_file="$1"
     local verbose="$2"
-    
+
     # Handle both with/without tests/ prefix
     if [[ "$test_file" == tests/* ]]; then
         local test_path="$test_file"
     else
         local test_path="tests/$test_file"
     fi
-    
+
     if [ ! -f "$test_path" ]; then
         echo -e "${RED}Test not found: $test_path${NC}"
         exit 1
     fi
-    
+
     echo -e "${BLUE}Running: $(basename $test_path)${NC}"
-    
+
     if [ "$verbose" = "true" ]; then
         if docker exec -i "$DB_CONTAINER" psql -U postgres -d "$DB_NAME" -v ON_ERROR_STOP=1 < "$test_path"; then
             echo -e "${GREEN}Passed: $(basename $test_path)${NC}"
@@ -93,20 +93,20 @@ run_test() {
 run_all_tests() {
     local verbose="$1"
     echo -e "${BLUE}Running all tests...${NC}"
-    
+
     if ! ls tests/*.sql 1> /dev/null 2>&1; then
         echo "No tests found"
         return 0
     fi
-    
+
     local total=0
     local passed=0
     local failed=0
-    
+
     for test in tests/*.sql; do
         test_file=$(basename "$test")
         total=$((total + 1))
-        
+
         if run_test "$test_file" "$verbose"; then
             passed=$((passed + 1))
         else
@@ -114,14 +114,14 @@ run_all_tests() {
         fi
         echo ""
     done
-    
+
     echo "=================="
     echo -e "${BLUE}Test Summary:${NC}"
     echo -e "  Total:  $total"
     echo -e "  ${GREEN}Passed: $passed${NC}"
     echo -e "  ${RED}Failed: $failed${NC}"
     echo "=================="
-    
+
     if [ $failed -eq 0 ]; then
         echo -e "${GREEN}All tests passed!${NC}"
         return 0
