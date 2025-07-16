@@ -8,7 +8,6 @@
 name: supabase
 
 services:
-<<<<<<< HEAD
     nginx:
       container_name: hauki-nginx
       image: nginx:latest
@@ -20,6 +19,7 @@ services:
       command: [nginx-debug, '-g', 'daemon off;']
       networks:
         - haukinet
+
     studio:
         container_name: supabase-studio
         image: supabase/studio:2025.06.30-sha-6f5982d
