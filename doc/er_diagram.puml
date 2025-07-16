@@ -1,0 +1,90 @@
+@startchen er_diagrams
+title HauKIbase ER-Diagram
+
+' --- Entities ---
+' Entities are defined with their attributes listed inside the curly braces.
+
+entity User {
+  cuid2 : STRING <<key>>
+  user_name : STRING
+  created_at : DATETIME
+}
+
+entity Rating {
+  cuid2 : STRING <<key>>
+  score : INTEGER
+  created_at : DATETIME
+}
+
+
+entity Question {
+  cuid2 : STRING <<key>>
+  content: TEXT
+  gold_standard: TEXT
+  created_at : DATETIME
+}
+
+
+entity Answer {
+  cuid2 : STRING <<key>>
+  content: TEXT
+  created_at : DATETIME
+}
+
+
+entity LabRun {
+  cuid2 : STRING <<key>>
+  created_at : DATETIME
+  model : STRING
+  temperature: FLOAT
+  max_tokens: INT
+}
+
+entity Experiment {
+  cuid2 : STRING <<key>>
+  commit_id : STRING
+  filename : STRING
+  data_version : DATETIME
+}
+
+
+' --- Relationships ---
+' Relationships are defined as separate blocks.
+' They are then connected to entities with specified cardinalities.
+
+
+relationship gives_rating {
+}
+relationship receives_rating {
+}
+
+relationship has_run {
+}
+relationship produces_answer {
+}
+relationship has_answer {
+}
+
+
+' --- Connections ---
+
+' A Rating belongs to one User; a User can have many Ratings.
+User =1= gives_rating
+gives_rating -N- Rating
+
+' A Rating is for one Answer; an Answer can have many Ratings.
+Rating -N- receives_rating
+receives_rating =1= Answer
+
+' A Question can have many Answers, and an Answer can be for many Questions (M-N).
+Answer -N- has_answer
+Question -1- has_answer
+
+Answer -N- produces_answer
+LabRun -1- produces_answer
+
+' A Run is part of one Experiment; an Experiment can contain many Runs.
+has_run -1- Experiment
+has_run -N- LabRun
+
+@endchen

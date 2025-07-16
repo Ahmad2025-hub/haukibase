@@ -1,1 +1,187 @@
 = HauKIbase
+:toc: left
+:toclevels: 3
+
+A self-hosted Supabase instance with custom migration and testing workflows.
+
+== Quick Start
+
+[source,bash]
+----
+git clone git@gitlab.dit.htwk-leipzig.de:projekt2025-h-hauk-betreuungsintelligenz/haukibase.git
+cd haukibase
+
+# Setup environment
+cp .env.example .env
+# Edit .env with your settings
+
+# Start all services
+make up
+
+# Check status
+docker compose ps
+----
+
+== URLs
+
+- **Studio (Dashboard)**: http://localhost:8000 (via Kong Gateway)
+- **API (REST)**: http://localhost:8000
+- **Analytics**: http://localhost:4000
+- **Database**: http://localhost:5432
+
+== Available Commands
+
+[source,bash]
+----
+make up              # Start all services
+make down            # Stop all services
+make shell           # Open database shell
+make logs            # Show all logs
+make clean           # Clean up Docker resources
+----
+
+== Migrations
+
+=== Creating Migrations
+
+Create migration files manually with timestamp naming:
+
+[source,bash]
+----
+# Create and Write SQL
+touch migrations/20250706120000_create_table.sql
+----
+
+=== Running Migrations
+
+[source,bash]
+----
+# Run specific migration
+make migrate FILE=20250706120000_create_table.sql
+
+# Run all migrations
+make migrate-all
+
+# List migrations
+./scripts/migrate.sh --list
+----
+
+IMPORTANT: Migrations in the `migrations/` directory are automatically applied on container startup.
+
+== Testing
+
+=== Creating Tests
+
+Create pgTAP tests manually:
+
+[source,bash]
+----
+# Create test file
+touch tests/test_table.sql
+----
+
+=== Running Tests
+
+[source,bash]
+----
+# Run specific test
+make test FILE=test_table.sql
+
+# Run all tests
+make test-all
+
+# List available tests
+./scripts/test.sh --list
+----
+
+== Database Management
+
+=== Reset Database
+
+WARNING: This will **delete all data**!
+
+[source,bash]
+----
+make reset
+----
+
+== Development Workflow
+
+[source,bash]
+----
+# 1. Create migration
+touch migrations/20250706120000_add_table.sql
+# Edit migration file
+
+# 2. Apply migration
+make migrate FILE=20250706120000_add_table.sql
+
+# 3. Create test
+touch tests/test_table.sql
+# Write pgTAP test
+
+# 4. Run test
+make test FILE=test_table.sql
+
+# 5. Verify in database
+make shell
+----
+
+== Production Deployment
+
+[source,bash]
+----
+# Use production environment
+cp .env.example .env.production
+# Edit .env.production with production values
+
+# Deploy
+ENV_FILE=.env.production make up
+----
+
+== Troubleshooting
+
+=== Service Issues
+
+[source,bash]
+----
+# Check service status
+docker compose ps
+
+# View logs
+make logs
+
+# Restart services
+make down
+make up
+----
+
+=== Database Issues
+
+[source,bash]
+----
+# Check database connectivity
+docker exec supabase-db pg_isready -U postgres
+
+# View database logs
+make logs SERVICE=supabase-db
+
+# Reset database (WARNING: deletes all data!)
+make reset
+----
+
+=== Migration Issues
+
+[source,bash]
+----
+# List applied migrations (if tracking is enabled)
+make shell
+SELECT * FROM _migrations;
+
+# Run specific migration manually
+make migrate FILE=your_migration.sql
+
+# Check for syntax errors
+make shell
+\i migrations/your_migration.sql
+----
