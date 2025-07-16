@@ -9,16 +9,16 @@ name: supabase
 
 services:
     nginx:
-      container_name: hauki-nginx
-      image: nginx:latest
-      restart: unless-stopped
-      ports:
-        - '80:80'
-      volumes:
-        - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      command: [nginx-debug, '-g', 'daemon off;']
-      networks:
-        - haukinet
+        container_name: hauki-nginx
+        image: nginx:latest
+        restart: unless-stopped
+        ports:
+            - "80:80"
+        volumes:
+            - ./nginx.conf:/etc/nginx/nginx.conf:ro
+        command: [nginx-debug, "-g", "daemon off;"]
+        networks:
+            - haukinet
 
     studio:
         container_name: supabase-studio
@@ -525,4 +525,3 @@ networks:
     haukinet:
         name: haukinet
         driver: bridge
-        external: true
