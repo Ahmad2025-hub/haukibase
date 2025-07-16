@@ -83,11 +83,4 @@ echo "  ✓ 00-pgtap.sql created"
 
 echo "Ensuring _supabase database creation..."
 
-cat <<EOF > volumes/db/01-create-supabase-db.sql
--- Ensure _supabase database exists
-CREATE DATABASE "_supabase" WITH OWNER postgres;
-EOF
-
-echo "  ✓ 01-create-supabase-db.sql created"
-
 echo "Supabase volumes initialized successfully!"
