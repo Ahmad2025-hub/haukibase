@@ -8,6 +8,17 @@
 name: supabase
 
 services:
+    nginx:
+      container_name: hauki-nginx
+      image: nginx:latest
+      restart: unless-stopped
+      ports:
+        - '80:80'
+      volumes:
+        - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      command: [nginx-debug, '-g', 'daemon off;']
+      networks:
+        - haukinet
     studio:
         container_name: supabase-studio
         image: supabase/studio:2025.06.30-sha-6f5982d
@@ -31,6 +42,7 @@ services:
         environment:
             STUDIO_PG_META_URL: http://meta:8080
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
 
             DEFAULT_ORGANIZATION_NAME: ${STUDIO_DEFAULT_ORGANIZATION}
             DEFAULT_PROJECT_NAME: ${STUDIO_DEFAULT_PROJECT}
