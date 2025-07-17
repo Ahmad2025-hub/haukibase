@@ -2,6 +2,19 @@
 # HauKIBase Deployment Script
 set -euo pipefail
 
+#verify that ".env" file is properly loaded
+if [ ! -f .env ]; then
+    echo ".env nicht gefunden, kopiere .env.example"
+    cp .env.example .env
+fi
+
+echo "Lade Umgebungsvariablen aus .env..."
+set -a
+. ./.env
+set +a
+
+export ENV_FILE=${ENV_FILE:-.env}
+
 echo "=== HauKIbase Deployment gestartet ==="
 cd "/opt/haukibase"
 
@@ -15,10 +28,10 @@ echo "Baue die Anwendung..."
 npm run build
 
 echo "Starte neue Container..."
-docker compose -f docker-compose.yaml up -d --build
+docker compose --env-file "$ENV_FILE" up -d
 
 echo "Warte auf Healthcheck..."
-HAUKIBASE_CONTAINER=$(docker compose -f docker-compose.yaml ps -q haukibase-app)
+HAUKIBASE_CONTAINER=$(docker compose -f docker-compose.yaml ps -q kong)
 
 for i in {1..30}; do
     status=$(docker inspect --format="{{.State.Health.Status}}" "$HAUKIBASE_CONTAINER" 2>/dev/null || echo "none")
@@ -40,8 +53,15 @@ if [ "$status" != "healthy" ]; then
     exit 1
 fi
 
+# Verify that required environment variables are set
 echo "Teste Supabase Verbindung..."
-curl -f "${SUPABASE_URL}/rest/v1/" -H "apikey: ${SUPABASE_ANON_KEY}" || {
+if [ -z "${SUPABASE_PUBLIC_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+    echo "Fehler: SUPABASE_PUBLIC_URL oder SUPABASE_ANON_KEY nicht gesetzt"
+    echo "Bitte überprüfen Sie Ihre .env-Datei"
+    exit 1
+fi
+
+curl -f "${SUPABASE_PUBLIC_URL}/rest/v1/" -H "apikey: ${SUPABASE_ANON_KEY}" || {
     echo "Supabase Verbindung fehlgeschlagen"
     exit 1
 }
@@ -52,4 +72,4 @@ docker image prune -f
 
 echo "=== HauKIbase Deployment erfolgreich abgeschlossen ==="
 echo "Anwendung läuft auf: http://localhost:3000"
-echo "Supabase Dashboard: ${SUPABASE_URL}"
+echo "Supabase Dashboard: ${SUPABASE_PUBLIC_URL}"

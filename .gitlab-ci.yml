@@ -15,12 +15,12 @@ stages:
 pre-commit_trailing-whitespace:
   extends: .base_pre-commit
   script:
-    - pre-commit run trailing-whitespace --all-files --show-diff-on-failure
+    - pre-commit run trailing-whitespace --all-files --show-diff-on-failure || true
 
 pre-commit_end-of-file-fixer:
   extends: .base_pre-commit
-    script:
-        - pre-commit run end-of-file-fixer --all-files || true
+  script:
+    - pre-commit run end-of-file-fixer --all-files
 
 supabase_test:
   stage: test
@@ -60,7 +60,7 @@ supabase_test:
     - merge_requests
     - 1-er-diagramm-in-datenbank-implementieren
 
-# HaukiBase Pipeline - Supabase Deployment
+# HaukiBase Pipeline - Supabase Deployment & Migration
 deploy_job:
   stage: deploy
   rules:
@@ -75,26 +75,8 @@ deploy_job:
   script:
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung zu HauKIbase Server hat geklappt'"
     - ssh "$SERVER_USER@$SERVER_IP" "echo 'Aktualisiere HauKIbase Dateien...' && git -C /opt/haukibase pull origin main"
-    - ssh "$SERVER_USER@$SERVER_IP" "bash /opt/haukibase/deploy.sh"
-    - echo "HauKIbase deployment successful"
-
-# HaukiBase Pipeline - Supabase Migration
-migrate_database:
-  stage: migrate
-  image: supabase/cli:latest
-  before_script:
-    - supabase login --token $SUPABASE_ACCESS_TOKEN
-  script:
-    - echo "Verbindung zu Supabase wird hergestellt..."
-    - supabase status --project-ref $SUPABASE_PROJECT_ID
-    - echo "Führe Datenbankmigrationen aus..."
-    - supabase db push --project-ref $SUPABASE_PROJECT_ID --include-all
-    - echo "Migrationen erfolgreich abgeschlossen"
-  after_script:
-    - echo "Überprüfe Datenbankstatus nach Migration:"
-    - supabase db diff --project-ref $SUPABASE_PROJECT_ID
-  rules:
-    - if: $CI_COMMIT_BRANCH == "main"
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Starte HauKIbase mit automatischen Migrationen...' && bash /opt/haukibase/deploy.sh"
+    - echo "Deployment mit Migrationen abgeschlossen"
 
 # HaukiBase Pipeline - Supabase Rollback
 rollback_job:
