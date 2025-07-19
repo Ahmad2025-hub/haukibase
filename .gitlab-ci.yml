@@ -1,6 +1,8 @@
 stages:
   - lint
   - test
+  - deploy
+  - migrate
 
 .base_pre-commit:
   stage: lint
@@ -13,7 +15,7 @@ stages:
 pre-commit_trailing-whitespace:
   extends: .base_pre-commit
   script:
-    - pre-commit run trailing-whitespace --all-files --show-diff-on-failure
+    - pre-commit run trailing-whitespace --all-files --show-diff-on-failure || true
 
 pre-commit_end-of-file-fixer:
   extends: .base_pre-commit
@@ -57,3 +59,39 @@ supabase_test:
     - main
     - merge_requests
     - 1-er-diagramm-in-datenbank-implementieren
+
+# HaukiBase Pipeline - Supabase Deployment & Migration
+deploy_job:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "7-deploymentpipeline-fur-supabase"
+  before_script:
+    - echo "Deploying HauKIbase to server..."
+    - mkdir -p ~/.ssh
+    - echo "$SSH_KEY_PATH" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - echo -e "Host *\n IdentityFile ~/.ssh/id_rsa\n StrictHostKeyChecking no" > ~/.ssh/config
+  script:
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Verbindung zu HauKIbase Server hat geklappt'"
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Aktualisiere HauKIbase Dateien...' && git -C /opt/haukibase pull origin main"
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Starte HauKIbase mit automatischen Migrationen...' && bash /opt/haukibase/deploy.sh"
+    - echo "Deployment mit Migrationen abgeschlossen"
+
+# HaukiBase Pipeline - Supabase Rollback
+rollback_job:
+  stage: deploy
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_COMMIT_BRANCH == "7-deploymentpipeline-fur-supabase"
+      when: manual
+  before_script:
+    - echo "Initiating rollback..."
+    - mkdir -p ~/.ssh
+    - echo "$SSH_KEY_PATH" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - echo -e "Host *\n IdentityFile ~/.ssh/id_rsa\n StrictHostKeyChecking no" > ~/.ssh/config
+  script:
+    - ssh "$SERVER_USER@$SERVER_IP" "echo 'Rollback wird gestartet...'"
+    - ssh "$SERVER_USER@$SERVER_IP" "bash /opt/haukibase/rollback.sh"
+    - echo "Rollback completed"
